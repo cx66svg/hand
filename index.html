@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手势特效工坊 GestureFX</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header">
+    <h1>手势特效工坊 <span class="en">GestureFX</span> <span id="verBadge">v2.0.0</span></h1>
+    <div id="modeInfo">
+      <span id="modeName">加载中…</span>
+      <span id="modeHint">请稍候</span>
+    </div>
+  </header>
+
+  <main id="stageWrap">
+    <div id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay"></canvas>
+      <canvas id="writing"></canvas>
+
+      <!-- 统计面板（诊断用，默认打开） -->
+      <div id="stats">
+        <div class="stats-title">性能统计面板</div>
+        <div id="statsBody"></div>
+      </div>
+
+      <!-- 手势引导（首次进入显示 5 秒） -->
+      <div id="onboarding" class="hidden">
+        <div class="onboarding-card">
+          <div class="onboarding-title">伸出手，开始玩</div>
+          <div class="onboarding-steps">
+            <span><b>1</b> 让手掌完整进入画面</span>
+            <span><b>2</b> 看到蓝色骨骼 = 识别成功</span>
+            <span><b>3</b> 做手势触发特效（点「帮助」看全部）</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央提示 -->
+      <div id="toast" class="hidden"></div>
+
+      <!-- 启动遮罩 -->
+      <div id="loading">
+        <div class="logo">✋</div>
+        <div id="loadingText">正在加载页面组件，几秒后按钮可用…</div>
+        <button id="startBtn" class="hidden" onclick="window.__userWantsStart = true">开始体验</button>
+        <div id="verTag">GestureFX v2.0.0</div>
+        <div style="color:#484f58;font-size:12px;max-width:300px;text-align:center;line-height:1.6">首次使用需下载约 17MB 识别模型：慢网络可能需要 5~10 分钟，画面会显示进度与速度，完成后永久缓存、秒开</div>
+      </div>
+    </div>
+
+    <!-- 拍立得相片栏 -->
+    <div id="photoStrip" class="hidden"></div>
+  </main>
+
+  <footer id="controls">
+    <div id="modeBtns"></div>
+    <div id="toolBtns">
+      <button id="colorBtn" title="切换写字颜色">颜色</button>
+      <button id="clearBtn" title="清空写字与特效">清空</button>
+      <button id="shotBtn" title="保存当前画面截图">截图</button>
+      <button id="recBtn" title="录制画面为视频">录制</button>
+      <button id="statsBtn" title="开关性能统计面板">统计</button>
+      <button id="helpBtn" title="手势操作说明">帮助</button>
+    </div>
+  </footer>
+
+  <!-- 帮助模态 -->
+  <div id="helpModal" class="hidden">
+    <div class="help-card">
+      <h2>手势操作说明</h2>
+      <table>
+        <tr><th>手势</th><th>效果</th></tr>
+        <tr><td>四指张开</td><td>取景框：四指尖连线成框，框内实时滤镜</td></tr>
+        <tr><td>捏合（拇指+食指）</td><td>模式二：触发烟花特效 / 双击：保存截图</td></tr>
+        <tr><td>对着麦克风吹气</td><td>模式二：嘴部喷出水雾（进入时先安静 3 秒校准）</td></tr>
+        <tr><td>伸食指移动</td><td>模式四：指尖写字（像用笔一样）</td></tr>
+        <tr><td>OK 手势（捏合+三指伸直）</td><td>模式五：定格拍照</td></tr>
+        <tr><td>握拳 → 张开</td><td>切换下一个特效模式</td></tr>
+        <tr><td>在画面边缘快速挥手</td><td>切换特效模式（无障碍翻页）</td></tr>
+        <tr><td>双手张开，改变间距</td><td>调节特效能量强度</td></tr>
+        <tr><td>双手捏合，改变间距</td><td>画面变焦缩放</td></tr>
+        <tr><td>双手合十</td><td>清空画面并重置特效</td></tr>
+        <tr><td>快速捏合两次（模式三外）</td><td>保存截图</td></tr>
+      </table>
+      <p class="tip">键盘快捷键：1~5 切换模式 · C 切换写字颜色 · X 清空 · S 截图 · R 录制 · H 帮助 · Esc 关闭弹窗</p>
+      <p class="tip">所有判断基于 21 个手部节点坐标，数据仅在本地处理，不上传。</p>
+      <button id="helpClose">关闭</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/effects_final.js"></script>
+  <script type="module" src="js/extras.js"></script>
+  <script type="module" src="js/enhance.js"></script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+/* 手势特效工坊 GestureFX - 样式 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --border: #2d333b;
+  --text: #e6edf3;
+  --dim: #8b949e;
+  --accent: #f78166;   /* 强调色：只用于操作与状态（模式名/主按钮/提示） */
+  --accent2: #58a6ff;  /* 数据可视化专用（统计面板/电平条） */
+  --ok: #3fb950;
+  --radius: 10px;
+  --radius-sm: 4px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Helvetica, Arial,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------- 顶栏 ---------- */
+#header {
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+#header h1 { font-size: 16px; font-weight: 600; }
+#header h1 .en { color: var(--dim); font-size: 13px; font-weight: 400; margin-left: 4px; }
+#verBadge { color: #484f58; font-size: 11px; font-weight: 400; font-family: var(--font-mono); margin-left: 2px; }
+#modeInfo { display: flex; align-items: baseline; gap: 10px; margin-left: auto; }
+#modeName { color: var(--accent); font-weight: 600; font-size: 14px; }
+#modeHint { color: var(--dim); font-size: 13px; }
+
+/* ---------- 舞台 ---------- */
+#stageWrap { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 12px 18px; gap: 10px; }
+#stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+#video, #overlay, #writing {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+/* 布局说明：视频与特效层由 JS 等比例定位（layoutStage），保证任何设备上严格对齐 */
+#writing { pointer-events: none; }
+#video { transition: transform 0.12s ease-out; }
+
+/* ---------- 统计面板 ---------- */
+#stats {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 250px;
+  background: rgba(13, 17, 23, 0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  line-height: 1.7;
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+.stats-title { color: var(--accent2); font-weight: 600; margin-bottom: 4px; font-family: inherit; }
+#statsBody .row { display: flex; justify-content: space-between; }
+#statsBody .val { color: var(--ok); }
+#statsBody .bar-wrap { height: 6px; background: #21262d; border-radius: var(--radius-sm); margin: 3px 0 6px; overflow: hidden; }
+#statsBody .bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.1s; }
+#statsBody .bar.audio { background: var(--accent2); }
+
+/* ---------- 中央提示 ---------- */
+#toast {
+  position: absolute;
+  top: 42%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(13, 17, 23, 0.9);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  padding: 10px 22px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  z-index: 20;
+  animation: toastIn 0.25s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -60%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.hidden { display: none !important; }
+
+/* ---------- 启动遮罩 ---------- */
+#loading {
+  position: absolute; inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 30;
+}
+#loading .logo { font-size: 64px; }
+#loadingText { color: var(--dim); font-size: 14px; }
+#startBtn {
+  padding: 10px 40px;
+  font-size: 14px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+#startBtn:hover { filter: brightness(1.1); }
+#verTag { color: #484f58; font-size: 12px; font-family: var(--font-mono); }
+
+/* ---------- 相片栏 ---------- */
+#photoStrip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 8px 4px;
+  flex-shrink: 0;
+  min-height: 150px;
+}
+#photoStrip .photo {
+  flex-shrink: 0;
+  animation: photoIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+#photoStrip .photo img {
+  height: 130px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transform: rotate(var(--rot, -2deg));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+#photoStrip .photo img:hover { transform: rotate(0deg) scale(1.05); }
+@keyframes photoIn { from { transform: translateY(-30px) scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- 底部控制栏 ---------- */
+#controls {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+#modeBtns { display: flex; gap: 8px; flex-wrap: wrap; }
+#toolBtns { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+#controls button {
+  padding: 7px 14px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+#controls button:hover { border-color: var(--accent2); }
+#controls button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+#controls button.recording { background: #da3633; border-color: #da3633; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: 0.6; } }
+
+/* ---------- 能量条 ---------- */
+#energyBar {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  width: 8px; height: 160px;
+  background: rgba(13, 17, 23, 0.7);
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  z-index: 10;
+}
+#energyBar .fill {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%;
+  background: linear-gradient(to top, var(--accent), var(--accent2));
+  height: 0%;
+  transition: height 0.15s;
+}
+
+/* ---------- 帮助模态 ---------- */
+#helpModal {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.help-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 28px;
+  max-width: 560px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.35);
+}
+.help-card h2 { font-size: 17px; margin-bottom: 12px; color: var(--accent); }
+.help-card table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.help-card th, .help-card td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.help-card th { color: var(--dim); font-weight: 500; }
+.help-card .tip { margin: 12px 0; font-size: 12px; color: var(--dim); }
+#helpClose {
+  padding: 8px 30px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+/* ---------- 移动端适配 ---------- */
+@media (max-width: 640px) {
+  /* 内容贴边：纯黑暗色下屏幕外圈黑边即视觉留白 */
+  #stageWrap { padding: 8px; gap: 8px; }
+  #header { padding: 8px 12px; gap: 4px 12px; }
+  #modeInfo { margin-left: 0; flex-basis: 100%; }
+  #controls { padding: 8px; gap: 8px; }
+  #controls button { padding: 7px 10px; font-size: 12px; }
+  #toolBtns { margin-left: 0; flex-basis: 100%; }
+  #stats { width: min(250px, 62vw); top: 8px; right: 8px; }
+  #photoStrip { min-height: 118px; }
+  #photoStrip .photo img { height: 100px; }
+  .help-card { padding: 16px; margin: 0 12px; max-width: none; width: calc(100% - 24px); }
+  #energyBar { height: 110px; }
+}
+
+/* 触屏设备：禁用悬停依赖，按压反馈用缩放 */
+@media (hover: none) {
+  #controls button:active { transform: scale(0.97); }
+  #photoStrip .photo img:active { transform: rotate(0deg) scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ==================== v2.0 交互增强 ==================== */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+#controls button, #helpClose, #startBtn {
+  transition: transform 160ms var(--ease-out),
+              border-color 160ms var(--ease-out),
+              background-color 160ms var(--ease-out);
+}
+#controls button:active, #helpClose:active, #startBtn:active { transform: scale(0.97); }
+#helpModal { transition: opacity 200ms var(--ease-out); }
+.help-card {
+  transform-origin: center;
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+#helpModal:not(.hidden) .help-card { transform: scale(1); opacity: 1; }
+#helpModal.hidden .help-card { transform: scale(0.96); opacity: 0; }
+#toast {
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+#toast.hidden { opacity: 0; transform: translate(-50%, -40%); pointer-events: none; }
+#toast:not(.hidden) { opacity: 1; transform: translate(-50%, -50%); }
+#onboarding {
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 12%; pointer-events: none; z-index: 15;
+}
+.onboarding-card {
+  background: rgba(13, 17, 23, 0.92);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px 24px; text-align: center;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+}
+#onboarding.visible .onboarding-card { opacity: 1; transform: translateY(0); }
+.onboarding-title { font-size: 18px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
+.onboarding-steps { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dim); }
+.onboarding-steps b {
+  display: inline-block; width: 20px; height: 20px; line-height: 20px;
+  background: var(--accent); color: #fff; border-radius: 50%;
+  font-size: 11px; margin-right: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #controls button, #helpClose, #startBtn, #helpModal, .help-card, #toast, .onboarding-card {
+    transition-duration: 0.01ms !important;
+  }
+}
